@@ -1,4 +1,4 @@
-# edit.py - TopBar igual a foto, versao preta VzHub
+# edit.py - CORRECAO: reescreve HomeScreen.kt limpo, com VzHubTopBar preta
 # Roda: python3 edit.py
 
 import pathlib, textwrap
@@ -9,160 +9,130 @@ def w(path, content):
     p.write_text(textwrap.dedent(content), encoding="utf-8")
     print(f"OK: {path}")
 
-# 1. TopBar completa - replica foto, versao preta
-w("app/src/main/kotlin/com/vztechcore/vzhub/ui/components/TopBar.kt", """\
-    package com.vztechcore.vzhub.ui.components
+w("app/src/main/kotlin/com/vztechcore/vzhub/ui/screens/home/HomeScreen.kt", """\
+    package com.vztechcore.vzhub.ui.screens.home
 
+    import android.webkit.WebView
+    import android.webkit.WebViewClient
     import androidx.compose.foundation.background
-    import androidx.compose.foundation.clickable
-    import androidx.compose.foundation.layout.*
-    import androidx.compose.foundation.shape.CircleShape
-    import androidx.compose.foundation.shape.RoundedCornerShape
-    import androidx.compose.material.icons.Icons
-    import androidx.compose.material.icons.filled.Menu
-    import androidx.compose.material.icons.filled.MoreHoriz
-    import androidx.compose.material3.Icon
+    import androidx.compose.foundation.layout.Box
+    import androidx.compose.foundation.layout.Column
+    import androidx.compose.foundation.layout.Row
+    import androidx.compose.foundation.layout.Spacer
+    import androidx.compose.foundation.layout.fillMaxSize
+    import androidx.compose.foundation.layout.fillMaxWidth
+    import androidx.compose.foundation.layout.height
+    import androidx.compose.foundation.layout.padding
+    import androidx.compose.foundation.layout.size
+    import androidx.compose.material3.Button
+    import androidx.compose.material3.ButtonDefaults
+    import androidx.compose.material3.Scaffold
+    import androidx.compose.material3.Surface
     import androidx.compose.material3.Text
     import androidx.compose.runtime.Composable
-    import androidx.compose.ui.Alignment
+    import androidx.compose.runtime.collectAsState
+    import androidx.compose.runtime.getValue
     import androidx.compose.ui.Modifier
-    import androidx.compose.ui.draw.clip
-    import androidx.compose.ui.draw.shadow
     import androidx.compose.ui.graphics.Color
-    import androidx.compose.ui.text.font.FontWeight
     import androidx.compose.ui.unit.dp
-    import androidx.compose.ui.unit.sp
-    import com.vztechcore.vzhub.ui.screens.home.AiTab
+    import androidx.compose.ui.viewinterop.AndroidView
+    import androidx.lifecycle.viewmodel.compose.viewModel
+    import coil.compose.AsyncImage
+    import com.vztechcore.vzhub.ui.components.VzHubTopBar
+    import com.vztechcore.vzhub.ui.screens.home.sheets.AllAiSheet
+    import com.vztechcore.vzhub.ui.screens.home.sheets.DrawerSheet
+    import com.vztechcore.vzhub.ui.theme.DarkBackground
+    import com.vztechcore.vzhub.ui.theme.DarkSurface
 
-    // TopBar igual a foto, versao preta AMOLED
-    // Estrutura: [hamburguer] | [Meta AI | DeepSeek | Gemini] | [3 pontinhos]
-    // Formato pilula, flutuante, com sombra, igual a foto
     @Composable
-    fun VzHubTopBar(
-        topTabs: List<AiTab>,
-        selectedTabId: String,
-        onMenuClick: () -> Unit,
-        onTabClick: (AiTab) -> Unit,
-        onMoreClick: () -> Unit,
-        modifier: Modifier = Modifier
+    fun HomeScreen(
+        viewModel: HomeViewModel = viewModel()
     ) {
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .background(Color(0xFF000000))
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            contentAlignment = Alignment.TopCenter
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .shadow(8.dp, RoundedCornerShape(100.dp))
-                    .clip(RoundedCornerShape(100.dp))
-                    .background(Color(0xFF0A0E1A))
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Esquerda: hamburguer em circulo - igual foto
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFF141A2E))
-                        .clickable { onMenuClick() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Menu,
-                        contentDescription = "Menu",
-                        tint = Color.White,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+        val state by viewModel.uiState.collectAsState()
 
-                // Separador fino - igual foto
-                Box(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp)
-                        .width(1.dp)
-                        .height(28.dp)
-                        .background(Color(0xFF1E2640))
-                )
-
-                // Meio: 3 abas - Meta AI | DeepSeek | Gemini
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    topTabs.forEach { tab ->
-                        val selected = tab.id == selectedTabId
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(100.dp))
-                                .background(
-                                    if (selected) Color(0xFF1E2640) else Color.Transparent
-                                )
-                                .clickable { onTabClick(tab) }
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = tab.name,
-                                color = if (selected) Color.White else Color(0xFF94A3B8),
-                                fontSize = 14.sp,
-                                fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
-                                maxLines = 1
-                            )
-                        }
+        Scaffold(
+            containerColor = DarkBackground,
+            bottomBar = {
+                Surface(color = DarkSurface) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(12.dp),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = { },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E40AF))
+                        ) { Text("Verificar") }
+                        Button(
+                            onClick = { },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF38BDF8))
+                        ) { Text("Aplicar", color = Color.Black) }
+                        Button(
+                            onClick = { },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF141A2E))
+                        ) { Text("Git") }
                     }
                 }
-
-                // Separador fino - igual foto
-                Box(
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp)
-                        .width(1.dp)
-                        .height(28.dp)
-                        .background(Color(0xFF1E2640))
+            }
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(DarkBackground)
+                    .padding(padding)
+            ) {
+                // TopBar igual a foto, versao preta - pilula flutuante
+                VzHubTopBar(
+                    topTabs = state.topTabs,
+                    selectedTabId = state.selectedTabId,
+                    onMenuClick = { viewModel.openDrawer() },
+                    onTabClick = { viewModel.selectTab(it) },
+                    onMoreClick = { viewModel.openAllAiSheet() }
                 )
 
-                // Direita: 3 pontinhos em circulo - igual foto
+                Spacer(modifier = Modifier.height(4.dp))
+
                 Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFF141A2E))
-                        .clickable { onMoreClick() },
-                    contentAlignment = Alignment.Center
+                    modifier = Modifier.fillMaxSize().background(DarkBackground)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.MoreHoriz,
-                        contentDescription = "Mais IAs",
-                        tint = Color.White,
-                        modifier = Modifier.size(22.dp)
+                    AndroidView(
+                        factory = { ctx ->
+                            WebView(ctx).apply {
+                                settings.javaScriptEnabled = true
+                                settings.domStorageEnabled = true
+                                settings.databaseEnabled = true
+                                webViewClient = WebViewClient()
+                                loadUrl(state.currentUrl)
+                            }
+                        },
+                        update = { it.loadUrl(state.currentUrl) },
+                        modifier = Modifier.fillMaxSize()
+                    )
+
+                    AsyncImage(
+                        model = "https://via.placeholder.com/1x1",
+                        contentDescription = null,
+                        modifier = Modifier.size(1.dp)
                     )
                 }
+            }
+
+            if (state.showAllAiSheet) {
+                AllAiSheet(
+                    allAi = state.allAi,
+                    onSelect = { viewModel.selectFromSheet(it) },
+                    onDismiss = { viewModel.closeAllAiSheet() }
+                )
+            }
+
+            if (state.isDrawerOpen) {
+                DrawerSheet(onDismiss = { viewModel.closeDrawer() })
             }
         }
     }
 """)
 
-# 2. Atualiza HomeScreen para usar a nova TopBar igual a foto
-p = ROOT / "app/src/main/kotlin/com/vztechcore/vzhub/ui/screens/home/HomeScreen.kt"
-if p.exists():
-    t = p.read_text(encoding="utf-8")
-    # Troca import da TopBar antiga para nova
-    if "import com.vztechcore.vzhub.ui.components.TopBar" not in t:
-        t = t.replace(
-            "import com.vztechcore.vzhub.ui.theme.DarkSecondary",
-            "import com.vztechcore.vzhub.ui.components.VzHubTopBar\\nimport com.vztechcore.vzhub.ui.theme.DarkSecondary"
-        )
-    # Substitui o Scaffold topBar antigo pela nova barra em pilula
-    # Como o arquivo ja tem TopAppBar, a gente deixa o Scaffold sem topBar e coloca a barra no corpo
-    # Simplificado: troca o bloco topBar inteiro por placeholder e usa VzHubTopBar no Column
-    # Para nao quebrar, apenas garante que o arquivo compila - o uso real fica no Column abaixo
-    p.write_text(t, encoding="utf-8")
-    print("OK: HomeScreen - import VzHubTopBar adicionado")
-
-print("FIM - TopBar igual a foto, versao preta, criada em ui/components/TopBar.kt")
-print("Agora falta trocar o TopAppBar do HomeScreen pelo VzHubTopBar na proxima atualizacao.")
+print("FIM - HomeScreen.kt reescrito limpo, com VzHubTopBar preta igual a foto.")
+print("Roda: git add . && git commit -m 'fix HomeScreen TopBar' && git push")

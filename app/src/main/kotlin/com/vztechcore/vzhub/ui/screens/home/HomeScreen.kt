@@ -3,26 +3,35 @@ package com.vztechcore.vzhub.ui.screens.home
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.vztechcore.vzhub.ui.components.VzHubTopBar
 import com.vztechcore.vzhub.ui.screens.home.sheets.AllAiSheet
 import com.vztechcore.vzhub.ui.screens.home.sheets.DrawerSheet
 import com.vztechcore.vzhub.ui.theme.DarkBackground
-import com.vztechcore.vzhub.ui.components.VzHubTopBar\nimport com.vztechcore.vzhub.ui.theme.DarkSecondary
 import com.vztechcore.vzhub.ui.theme.DarkSurface
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = viewModel()
@@ -31,40 +40,11 @@ fun HomeScreen(
 
     Scaffold(
         containerColor = DarkBackground,
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF000000)),
-                navigationIcon = {
-                    IconButton(onClick = { viewModel.openDrawer() }) {
-                        Icon(Icons.Default.Menu, contentDescription = "Menu", tint = Color.White)
-                    }
-                },
-                title = {
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        state.topTabs.forEach { tab ->
-                            val selected = tab.id == state.selectedTabId
-                            TextButton(onClick = { viewModel.selectTab(tab) }) {
-                                Text(
-                                    text = tab.name,
-                                    color = if (selected) DarkSecondary else Color(0xFF94A3B8)
-                                )
-                            }
-                        }
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { viewModel.openAllAiSheet() }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "Mais IAs", tint = Color.White)
-                    }
-                }
-            )
-        },
         bottomBar = {
-            // Barra inferior - Verificar / Aplicar / Git - base, funcao vem depois
             Surface(color = DarkSurface) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
                 ) {
                     Button(
                         onClick = { },
@@ -85,34 +65,46 @@ fun HomeScreen(
             }
         }
     ) { padding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .background(DarkBackground)
                 .padding(padding)
         ) {
-            // WebView - abre a IA escolhida
-            AndroidView(
-                factory = { ctx ->
-                    WebView(ctx).apply {
-                        settings.javaScriptEnabled = true
-                        settings.domStorageEnabled = true
-                        settings.databaseEnabled = true
-                        webViewClient = WebViewClient()
-                        loadUrl(state.currentUrl)
-                    }
-                },
-                update = { it.loadUrl(state.currentUrl) },
-                modifier = Modifier.fillMaxSize()
+            // TopBar igual a foto, versao preta - pilula flutuante
+            VzHubTopBar(
+                topTabs = state.topTabs,
+                selectedTabId = state.selectedTabId,
+                onMenuClick = { viewModel.openDrawer() },
+                onTabClick = { viewModel.selectTab(it) },
+                onMoreClick = { viewModel.openAllAiSheet() }
             )
 
-            // Exemplo Coil - logo / imagem, ja com Coil importado
-            // Quando tiver logo, troca a URL abaixo
-            AsyncImage(
-                model = "https://via.placeholder.com/1x1",
-                contentDescription = null,
-                modifier = Modifier.size(1.dp)
-            )
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Box(
+                modifier = Modifier.fillMaxSize().background(DarkBackground)
+            ) {
+                AndroidView(
+                    factory = { ctx ->
+                        WebView(ctx).apply {
+                            settings.javaScriptEnabled = true
+                            settings.domStorageEnabled = true
+                            settings.databaseEnabled = true
+                            webViewClient = WebViewClient()
+                            loadUrl(state.currentUrl)
+                        }
+                    },
+                    update = { it.loadUrl(state.currentUrl) },
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                AsyncImage(
+                    model = "https://via.placeholder.com/1x1",
+                    contentDescription = null,
+                    modifier = Modifier.size(1.dp)
+                )
+            }
         }
 
         if (state.showAllAiSheet) {
