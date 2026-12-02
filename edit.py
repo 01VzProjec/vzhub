@@ -1,101 +1,67 @@
-# edit.py - CORRECAO: mover screens/ para dentro de ui/
+# edit.py - CORRECAO: Kotlin 1.9.24 -> 2.0.21 + Gradle 9 -> 8.9
 # Roda: python3 edit.py
-# Faz: move screens/ -> ui/screens/, cria components/ e navigation/, arruma imports
+# Faz: arruma plugin compose, AGP, Gradle wrapper, compiler extension
 
-import pathlib, shutil, re
+import pathlib, textwrap
 ROOT = pathlib.Path(".")
-BASE = ROOT / "app/src/main/kotlin/com/vztechcore/vzhub"
-OLD_SCREENS = BASE / "screens"
-NEW_UI = BASE / "ui"
-NEW_SCREENS = NEW_UI / "screens"
-
-def write(path, content):
+def w(path, content):
     p = ROOT / path
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(content, encoding="utf-8")
+    p.write_text(textwrap.dedent(content), encoding="utf-8")
     print(f"OK: {path}")
 
-# 1. Cria ui/ e move screens/ se existir
-if OLD_SCREENS.exists():
-    NEW_UI.mkdir(parents=True, exist_ok=True)
-    if NEW_SCREENS.exists():
-        shutil.rmtree(NEW_SCREENS)
-    shutil.move(str(OLD_SCREENS), str(NEW_SCREENS))
-    print("OK: screens/ movido para ui/screens/")
-
-# 2. Cria components/ e navigation/
-(NEW_UI / "components").mkdir(parents=True, exist_ok=True)
-(NEW_UI / "navigation").mkdir(parents=True, exist_ok=True)
-(NEW_UI / "theme").mkdir(parents=True, exist_ok=True)
-
-# 3. Corrige packages em todos os .kt dentro de ui/screens/
-for kt in NEW_SCREENS.rglob("*.kt"):
-    text = kt.read_text(encoding="utf-8")
-    # package com.vztechcore.vzhub.screens... -> com.vztechcore.vzhub.ui.screens...
-    text = text.replace("package com.vztechcore.vzhub.screens", "package com.vztechcore.vzhub.ui.screens")
-    text = text.replace("import com.vztechcore.vzhub.screens", "import com.vztechcore.vzhub.ui.screens")
-    kt.write_text(text, encoding="utf-8")
-    print(f"FIX package: {kt}")
-
-# 4. Corrige MainActivity import
-main = BASE / "MainActivity.kt"
-if main.exists():
-    t = main.read_text(encoding="utf-8")
-    t = t.replace("import com.vztechcore.vzhub.screens.home.HomeScreen", "import com.vztechcore.vzhub.ui.screens.home.HomeScreen")
-    main.write_text(t, encoding="utf-8")
-    print("FIX: MainActivity import")
-
-# 5. Cria components/TopBar.kt e BottomBar.kt - base, para nao ficar vazio
-write("app/src/main/kotlin/com/vztechcore/vzhub/ui/components/TopBar.kt", """\
-    package com.vztechcore.vzhub.ui.components
-
-    import androidx.compose.material3.*
-    import androidx.compose.runtime.Composable
-    import androidx.compose.ui.graphics.Color
-
-    // components/TopBar - base, TopAppBar fica em HomeScreen por enquanto
-    // Depois a gente separa o TopBar completo para ca, para nao duplicar
-    @Composable
-    fun VzTopBarPlaceholder() {
-        // placeholder, nao usar ainda
-    }
+# 1. gradle-wrapper - volta para 8.9, que funciona com AGP 8.7
+w("gradle/wrapper/gradle-wrapper.properties", """\
+    distributionBase=GRADLE_USER_HOME
+    distributionPath=wrapper/dists
+    distributionUrl=https\\://services.gradle.org/distributions/gradle-8.9-bin.zip
+    networkTimeout=10000
+    validateDistributionUrl=true
+    zipStoreBase=GRADLE_USER_HOME
+    zipStorePath=wrapper/dists
 """)
 
-write("app/src/main/kotlin/com/vztechcore/vzhub/ui/components/BottomBar.kt", """\
-    package com.vztechcore.vzhub.ui.components
+# 2. libs.versions - Kotlin 2.0.21, AGP 8.7.3, KSP 2.0.21
+w("gradle/libs.versions.toml", """\
+    [versions]
+    agp = "8.7.3"
+    kotlin = "2.0.21"
+    composeBom = "2024.10.00"
+    coreKtx = "1.13.1"
+    coil = "2.7.0"
+    jgit = "6.10.0.202406032230-r"
+    datastore = "1.1.1"
+    room = "2.6.1"
+    okhttp = "4.12.0"
+    lifecycle = "2.8.6"
 
-    import androidx.compose.runtime.Composable
+    [libraries]
+    androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+    coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+    coil-gif = { group = "io.coil-kt", name = "coil-gif", version.ref = "coil" }
+    jgit = { group = "org.eclipse.jgit", name = "org.eclipse.jgit", version.ref = "jgit" }
+    datastore-prefs = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+    room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+    room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+    okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+    lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 
-    // components/BottomBar - base
-    // Depois a gente move a barra Verificar / Aplicar / Git para ca
-    @Composable
-    fun VzBottomBarPlaceholder() {
-        // placeholder, nao usar ainda
-    }
+    [plugins]
+    android-application = { id = "com.android.application", version.ref = "agp" }
+    android-library = { id = "com.android.library", version.ref = "agp" }
+    kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+    kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+    ksp = { id = "com.google.devtools.ksp", version = "2.0.21-1.0.25" }
 """)
 
-# 6. Cria navigation/NavGraph.kt - base
-write("app/src/main/kotlin/com/vztechcore/vzhub/ui/navigation/NavGraph.kt", """\
-    package com.vztechcore.vzhub.ui.navigation
+# 3. app/build - corrige compiler extension para Kotlin 2.0
+p = ROOT / "app/build.gradle.kts"
+if p.exists():
+    t = p.read_text(encoding="utf-8")
+    # Kotlin 2.0 usa compiler 1.5.14, nao 1.5.15
+    t = t.replace('kotlinCompilerExtensionVersion = "1.5.15"', 'kotlinCompilerExtensionVersion = "1.5.14"')
+    p.write_text(t, encoding="utf-8")
+    print("OK: app/build.gradle.kts - compiler 1.5.14")
 
-    // navigation/NavGraph - base, para depois
-    // Por enquanto so HomeScreen, depois adiciona Git, Verificacao, etc.
-    object NavGraph {
-        const val HOME = "home"
-        const val GIT = "git"
-        const val VERIFY = "verify"
-    }
-""")
-
-# 7. Garante que theme esta dentro de ui/theme/
-# Se theme estava fora, move tambem - ja esta certo no edit anterior, so confere
-theme_old = BASE / "ui/theme/Color.kt"
-if not theme_old.exists():
-    print("AVISO: ui/theme/Color.kt nao achado, verifica se o edit anterior criou")
-
-print("FIM - Estrutura corrigida: tudo dentro de ui/")
-print("Estrutura final:")
-print("  ui/theme/")
-print("  ui/screens/home/")
-print("  ui/components/")
-print("  ui/navigation/")
+print("FIM - Agora e Kotlin 2.0.21 + AGP 8.7.3 + Gradle 8.9, o plugin compose existe.")
+print("Roda: git add . && git commit -m 'fix kotlin 2.0' && git push")
