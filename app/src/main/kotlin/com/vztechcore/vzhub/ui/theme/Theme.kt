@@ -3,7 +3,6 @@ package com.vztechcore.vzhub.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 
 private val DarkScheme = darkColorScheme(
     background = DarkBackground,
@@ -21,6 +20,7 @@ private val DarkScheme = darkColorScheme(
 fun VzHubTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = DarkScheme,
+        typography = VzTypography,
         content = content
     )
 }
