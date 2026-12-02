@@ -19,7 +19,7 @@ import coil.compose.AsyncImage
 import com.vztechcore.vzhub.ui.screens.home.sheets.AllAiSheet
 import com.vztechcore.vzhub.ui.screens.home.sheets.DrawerSheet
 import com.vztechcore.vzhub.ui.theme.DarkBackground
-import com.vztechcore.vzhub.ui.theme.DarkSecondary
+import com.vztechcore.vzhub.ui.components.VzHubTopBar\nimport com.vztechcore.vzhub.ui.theme.DarkSecondary
 import com.vztechcore.vzhub.ui.theme.DarkSurface
 
 @OptIn(ExperimentalMaterial3Api::class)
